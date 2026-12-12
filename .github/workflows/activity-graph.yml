@@ -15,20 +15,51 @@ jobs:
     permissions:
       contents: write
 
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
     timeout-minutes: 10
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v6
 
-      - name: Generate activity graph
-        uses: maurodesouza/github-readme-activity-graph-action@v1
+      - name: Checkout activity graph generator
+        uses: actions/checkout@v6
         with:
-          username: ${{ github.repository_owner }}
-          options: radius=16&theme=high-contrast&area=true&hide_border=true&hide_title=false
-          output_path: dist/activity-graph.svg
-          token: ${{ secrets.GITHUB_TOKEN }}
+          repository: maurodesouza/github-readme-activity-graph-action
+          ref: ebfa2059f5eb6c9739536a98693fc5111f70a989
+          path: .activity-graph-generator
+          persist-credentials: false
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v5
+        with:
+          version: 10.12.4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version-file: .activity-graph-generator/.nvmrc
+          package-manager-cache: false
+
+      - name: Install dependencies
+        working-directory: .activity-graph-generator
+        run: pnpm install --frozen-lockfile
+
+      - name: Generate activity graph
+        working-directory: .activity-graph-generator
+        run: |
+          mkdir -p "$GITHUB_WORKSPACE/dist"
+          pnpm exec tsx src/index.js
+        env:
+          INPUT_USERNAME: ${{ github.repository_owner }}
+          INPUT_OPTIONS: radius=16&theme=high-contrast&area=true&hide_border=true&hide_title=false
+          INPUT_OUTPUT_PATH: dist/activity-graph.svg
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Verify generated SVG
+        run: |
+          test -s dist/activity-graph.svg
+          ls -lh dist/activity-graph.svg
 
       - name: Push activity-graph.svg to the output branch
         uses: crazy-max/ghaction-github-pages@v3.1.0
