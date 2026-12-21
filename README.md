@@ -5,7 +5,7 @@
 </h1>
 
 <p align="center">
-  <img src="https://tryhackme-badges.s3.amazonaws.com/sOn4jit.png" alt="TryHackMe Badge" />
+  <img src="https://cdn-images.tryhackme.com/public-profile/sOn4jit/badge-dark-7f85b36a942c.png" alt="sOn4jit's TryHackMe badge." width="400" />
 </p>
 
 <p align="center">
